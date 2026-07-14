@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Enhanced File Logger with Metadata",
+      "trigger": "PostFileSave",
+      "description": "Logs file save events with metadata to .kiro/logs/ directory",
+      "action": {
+        "type": "command",
+        "command": "LOG_DIR=\"/home/loza/Documents/Dev/Projects/infinite-notepad/.kiro/logs\"; TIMESTAMP=$(date '+%Y%m%d_%H%M%S'); FILEPATH=$(echo '{}' | jq -r '.context.filePath // \"unknown\"'); FILENAME=$(basename \"$FILEPATH\"); LOG_FILE=\"$LOG_DIR/hook_${TIMESTAMP}_${FILENAME}.log\"; mkdir -p \"$LOG_DIR\"; echo \"=== File Save Event ===\" > \"$LOG_FILE\"; echo \"Timestamp: $(date '+%Y-%m-%d %H:%M:%S')\" >> \"$LOG_FILE\"; echo \"File: $FILEPATH\" >> \"$LOG_FILE\"; echo \"Filename: $FILENAME\" >> \"$LOG_FILE\"; echo \"File Extension: ${FILENAME##*.}\" >> \"$LOG_FILE\"; echo \"Directory: $(dirname \"$FILEPATH\")\" >> \"$LOG_FILE\"; echo \"Hook Trigger: PostFileSave\" >> \"$LOG_FILE\"; echo \"Hook Name: Enhanced File Logger with Metadata\" >> \"$LOG_FILE\"; echo \"Session Info: $(echo '{}' | jq -r '.context.sessionId // \"unknown\"')\" >> \"$LOG_FILE\"; echo \"Workspace: $(echo '{}' | jq -r '.context.workspaceRoot // \"unknown\"')\" >> \"$LOG_FILE\"; echo \"User: $(whoami)\" >> \"$LOG_FILE\"; echo \"Hostname: $(hostname)\" >> \"$LOG_FILE\"; echo \"Log File: $LOG_FILE\" >> \"$LOG_FILE\"; echo \"--- End Log ---\" >> \"$LOG_FILE\"; echo \"✅ Log written to: $LOG_FILE\"",
+        "timeout": 30
+      }
+    }
+  ]
+}

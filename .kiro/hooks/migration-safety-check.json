@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Migration Safety Validation",
+      "trigger": "PostFileSave",
+      "description": "Validates migration files to ensure no data loss when saving migrations",
+      "matcher": "/priv/repo/migrations/.*\\.exs$",
+      "action": {
+        "type": "agent",
+        "prompt": "A migration file has been saved. Please validate this migration to ensure we're not losing information. Focus on basic validation checks that should happen during migrations:\n\n1. Check for any destructive operations without proper safeguards:\n   - Dropping tables without data migration\n   - Removing columns without preserving data\n   - Changing column types that could cause data loss\n\n2. Verify migration structure:\n   - Proper use of up/down functions\n   - Transaction boundaries where appropriate\n   - Index creation/deletion considerations\n\n3. Look for common migration safety issues:\n   - Missing `null: false` constraints when adding required columns to existing tables\n   - Adding unique constraints without checking for duplicates first\n   - Changing default values on existing columns\n\n4. Validate SQL operations:\n   - No `UPDATE` statements without WHERE clauses that affect all rows unintentionally\n   - No `DELETE` operations without WHERE clauses\n   - Proper handling of foreign key constraints\n\n5. Check for data preservation:\n   - If renaming tables/columns, ensure data migration is included\n   - If removing data, ensure it's intentional and documented\n\nPlease review the migration file and provide feedback on any potential data loss risks or safety concerns. If everything looks safe, confirm that the migration appears to follow best practices for data preservation.\n\nRemember: This is a safety net - focus on catching obvious data loss risks rather than comprehensive validation."
+      }
+    }
+  ]
+}

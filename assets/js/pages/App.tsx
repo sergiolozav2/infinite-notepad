@@ -188,20 +188,21 @@ export default function App({ user_id: userId }: AppProps) {
           id="word-stream"
           aria-live="polite"
           aria-busy={loading}
-          className="mt-10 space-y-4 text-left"
+          className="mt-10 text-left"
         >
-          {words.map((word) => (
-            <p key={word.id} className="text-[1.05rem] leading-8 tracking-[-0.01em] sm:text-lg">
+          <p className="text-[1.05rem] leading-8 tracking-[-0.01em] sm:text-lg">
+            {words.map((word) => (
               <span
-                className="box-decoration-clone rounded-md px-1.5 py-1 transition-colors duration-300"
+                key={word.id}
+                className="box-decoration-clone mr-1 rounded-sm px-0.5 py-0.5 transition-colors duration-300"
                 style={{
-                  backgroundColor: `rgba(${word.red}, ${word.green}, ${word.blue}, 0.3)`,
+                  backgroundColor: `rgba(${word.red}, ${word.green}, ${word.blue}, 0.16)`,
                 }}
               >
-                {word.text}
+                {word.text}{" "}
               </span>
-            </p>
-          ))}
+            ))}
+          </p>
         </section>
       </div>
     </main>

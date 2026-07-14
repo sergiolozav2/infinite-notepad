@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Migration Basic Safety Check",
+      "trigger": "PostFileSave",
+      "description": "Basic safety check for migration files to prevent common data loss issues",
+      "matcher": "/priv/repo/migrations/.*\\.exs$",
+      "action": {
+        "type": "command",
+        "command": "FILEPATH=$(echo '{}' | jq -r '.context.filePath // \"unknown\"'); echo \"=== Migration Safety Check ===\"; echo \"File: $FILEPATH\"; echo \"Timestamp: $(date '+%Y-%m-%d %H:%M:%S')\"; echo \"\"; echo \"Checking for common migration safety issues...\"; echo \"\"; echo \"1. Checking for destructive operations without safeguards:\"; echo \"   - Looking for DROP TABLE without backup...\"; grep -i \"drop table\" \"$FILEPATH\" && echo \"   ⚠️  Warning: DROP TABLE found\" || echo \"   ✓ No DROP TABLE found\"; echo \"   - Looking for DROP COLUMN...\"; grep -i \"drop column\" \"$FILEPATH\" && echo \"   ⚠️  Warning: DROP COLUMN found\" || echo \"   ✓ No DROP COLUMN found\"; echo \"\"; echo \"2. Checking for data modification without WHERE clauses:\"; echo \"   - Looking for UPDATE without WHERE...\"; grep -i \"update.*set\" \"$FILEPATH\" | grep -v \"where\" && echo \"   ⚠️  Warning: UPDATE without WHERE found\" || echo \"   ✓ No UPDATE without WHERE found\"; echo \"   - Looking for DELETE without WHERE...\"; grep -i \"delete from\" \"$FILEPATH\" | grep -v \"where\" && echo \"   ⚠️  Warning: DELETE without WHERE found\" || echo \"   ✓ No DELETE without WHERE found\"; echo \"\"; echo \"3. Basic migration structure:\"; echo \"   - Checking for up/down functions...\"; grep -q \"def up\" \"$FILEPATH\" && echo \"   ✓ up function found\" || echo \"   ⚠️  Warning: No up function found\"; grep -q \"def down\" \"$FILEPATH\" && echo \"   ✓ down function found\" || echo \"   ⚠️  Warning: No down function found\"; echo \"\"; echo \"=== Summary ===\"; echo \"Basic safety check complete. Please review any warnings above.\"; echo \"For detailed validation, use the migration-safety-check agent hook.\"",
+        "timeout": 30
+      }
+    }
+  ]
+}
